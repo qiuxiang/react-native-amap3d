@@ -32,7 +32,7 @@ class MapView(context: ThemedReactContext) : TextureMapView(context) {
     super.onCreate(null)
 
     locationStyle = MyLocationStyle()
-    locationStyle.myLocationType(MyLocationStyle.LOCATION_TYPE_LOCATION_ROTATE_NO_CENTER)
+    locationStyle.myLocationType(MyLocationStyle.LOCATION_TYPE_LOCATE)
     map.myLocationStyle = locationStyle
 
     map.setOnMapLoadedListener { emit(id, "onLoad") }
@@ -125,7 +125,14 @@ class MapView(context: ThemedReactContext) : TextureMapView(context) {
 
   private val animateCallback = object : AMap.CancelableCallback {
     override fun onCancel() {}
-    override fun onFinish() {}
+    override fun onFinish() {
+        val cameraPosition = map.cameraPosition.toJson()
+        val latLngBounds = map.projection.visibleRegion.latLngBounds.toJson()
+        emit(id, "onCameraIdle", Arguments.createMap().apply {
+            putMap("cameraPosition", cameraPosition)
+            putMap("latLngBounds", latLngBounds)
+        })
+    }
   }
 
   fun moveCamera(args: ReadableArray?) {
